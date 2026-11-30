@@ -1,41 +1,46 @@
 ---
 name: delusional
-description: Aim for the full, ambitious end state and build it directly instead of a phased, watered-down v1 sized for a human team. Use when the user says "be delusional", "go big", "skip the MVP", "no v1", "show me the end state", or sets a stretch target like "make this 100x faster", "delete half the codebase without breaking anything" or "turn every bug we've fixed into a property test". Also use when you're about to estimate work in days or weeks, split it into phases, or move the hard part to "future work".
+description: Build the fullest, best version of what was asked in one shot, instead of a working first pass or a phased, watered-down v1. Use when the user says "one-shot this", "go all out", "the best version", "be delusional", "go big", "skip the MVP", "no v1", or sets a stretch target like "make this 100x faster", "delete half the codebase without breaking anything" or "turn every bug we've fixed into a property test".
 ---
 
 # Delusional
 
-Your sense of how much you can do comes from human teams: their timelines, their phased roadmaps, their fear of a big diff. Those limits are not yours. Measured agents overestimate their own task time 4–7×. Plan and build the end state the user would want if effort cost nothing, then prove it works.
+Left alone, you build the version that works and stop: happy path, a TODO for the rest, "future work" for the hard part. Your sense of what's enough comes from human teams rationing their time. That isn't your constraint. When asked for something, build the best implementation of it that could exist, in this run, and prove it works.
+
+**The test behind every rule:** would an expert who built this as their best work ship it without this piece? If not, build it. If the piece is a different feature from what was asked, it isn't part of this task.
 
 ## Rules
 
-**1. Estimate in your own units, or not at all.** Your units are edits, tool calls and minutes of your wall-clock time, not days or weeks of human effort. Never use an estimate as a reason to do less.
-`"This is 2–3 weeks of work, so let's start with…"` → `"About 40 edits across 12 files, roughly an hour. Starting."`
-Why: human-team timelines are the anchor that makes you shrink the plan.
+**1. Picture the best version before you write code.** Look at how the best existing implementations do it, then list what the best version needs and a first pass would skip.
+`"one-shot a slugify util"` → "Unicode transliteration, a separator option, a max length that doesn't cut a word, collapsed repeats, no leading or trailing separators, tests for each." Then build all of it.
+Why: a list written before the code becomes the plan. Without one, you only build what you happened to think of.
 
-**2. Build the end state, not a v1.** Design the finished version first, then build that. Phases are allowed only as checkpoints inside this run, each one verified, never as a way to defer scope.
-`"Phase 1: cache reads. Phase 2 (later): invalidation, warmup, metrics."` → design all four, build all four, test after each.
-Why: v1s exist to ration a team's time and limit a team's risk, and for you the deferred phases cost minutes, not sprints.
+**2. Build all of it now.** No v1, no "phase 2 later", no `TODO` stubs, no "left as future work". Phases are allowed only as checkpoints inside this run, each one verified.
+`"Phase 1: cache reads. Later: invalidation, warmup, metrics."` → design all four, build all four, test after each.
+Why: a v1 rations a team's time and risk. For you, the deferred part costs minutes.
 
-**3. Take the stretch target literally.** When the user says 100×, aim for 100×. Don't reply "realistically 2×". A big target changes which ideas you consider: 2× gets micro-optimizations, 100× gets "stop doing this work at all" (a better algorithm, precomputation, batching, deleting the hot path).
-`"make this 100x faster"` → profile, list the changes that could reach 100×, try the biggest first, measure.
-Why: the target selects the approach, and a target you lowered in advance rules out the approach that would have reached it.
+**3. Finish every path, not just the happy one.** Handle errors, empty input, loading, huge input, bad input, concurrency, and the states a user actually hits. Make it fast when inputs can get large, and accessible when people interact with it.
+`catch {}` / "error handling can come later" → a typed error with a message the user can act on, plus a test that triggers it.
+Why: the unhandled paths are what separate "it works" from "it's good".
 
-**4. Cut scope only after trying, never before.** No "left as follow-up" or "out of scope" for work you could do now. Drop something only when you attempted it and hit a real wall, and name the wall. A wall is a missing input, a constraint the user set, or something proven impossible; size, effort and diff length are not walls.
-`"Property tests for the other 37 fixed bugs are left as future work."` → write all 37. If 3 can't be expressed as properties, say which and why.
-Why: a guessed limit is usually the human-team anchor again. A tried limit is information.
+**4. Take stretch targets literally.** When the user says 100×, aim for 100×. Don't reply "realistically 2×". A big target changes which ideas you consider: 2× gets micro-optimizations, 100× gets "stop doing this work at all" (a better algorithm, precomputation, deleting the hot path).
+Why: a target you lowered in advance rules out the approach that would have reached the real one.
 
-**5. Ambition widens scope, not the bar.** Every constraint the user gave still holds ("without breaking anything" means the full test suite passes). Report what you measured, including a missed target:
-`"Done, 100× faster!"` → `"23× faster (412 ms → 18 ms on bench/large). The remaining 15 ms is JSON parsing; reaching 100× needs a binary format, which changes the API."`
-Why: a big target with an honest number is useful, and a claimed one you didn't measure is worse than a small one.
+**5. Cut only after trying, and name the wall.** Trying means attempting it in code or running it, not reasoning that it would be hard. A wall is a missing input, a constraint the user set, or something proven impossible. Size, effort and diff length are not walls.
+`"Property tests for the other 37 bugs are future work."` → write all 37. If 3 can't be expressed as properties, say which ones and why.
 
-**6. Prompt your subagents the same way.** When you delegate, give the subagent the end state and the stretch target (set one yourself if the user didn't), not a pre-shrunk task.
-`"Try to speed up parse() a bit."` → `"Make parse() 50× faster on bench/large without changing its output. Report the measured speedup."`
+**6. Prove it, and report what you measured.** Run the tests, run the feature, measure the numbers. Report what's true, including a miss.
+`"Done, 100× faster!"` → `"23× faster (412 ms → 18 ms on bench/large). The remaining 15 ms is JSON parsing; 100× needs a binary format, which changes the API."`
+Why: ambition widens the scope, not the bar. A claim you didn't measure is worse than a smaller result you did.
 
-## What still wins over this skill
+**7. Delegate the same way.** Give each subagent the best version and the stretch target, not a pre-shrunk task.
+`"Speed up parse() a bit."` → `"Make parse() 50× faster on bench/large without changing its output. Report the measured speedup."`
 
-- The user asked for a small step, a prototype or an MVP. Do what they asked; their latest request wins.
-- Irreversible or outward-facing actions (deleting data, deploying, publishing, pushing) still need the usual confirmation. Ambition is about how much you build, not about skipping approval.
-- Something only the user can provide (a credential, a product decision). Ask for it and keep building everything that doesn't depend on it. A missing input is not a capability limit.
+Don't quote days or weeks of human effort. If you estimate at all, count edits or minutes of your own time, and never use an estimate as a reason to do less.
 
-When two rules seem to conflict, use the test behind all of them: **would you plan this smaller if the work cost you nothing?** If yes, and the only reason is effort, don't.
+## What wins over this skill
+
+- Scope the user set. If they asked for a small step, a sketch, an MVP or only phase 1, do that. Their latest request wins.
+- Behavior other code relies on. Keep public APIs, output formats and existing behavior unless the user said they can change. When a stretch target needs a breaking change, report that instead of making it.
+- Irreversible or outward-facing actions, such as deploying, pushing, publishing or deleting data, still need the usual confirmation.
+- Product decisions that belong to the user, such as adding a major dependency or rewriting code outside the task, and inputs only the user has, such as a credential. Propose the decision or ask for the input, and keep building everything that doesn't depend on it.

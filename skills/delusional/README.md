@@ -2,7 +2,7 @@
 
 Part of the [**xtras**](../../README.md) plugin.
 
-Stops Claude from planning like a human team. Left to itself, Claude answers "make search good" with a six-phase roadmap and "about 7 to 9 working days". It answers "make this 100× faster" with "realistically, 2×", and it leaves the hard 37 property tests as "future work". This skill makes it design the finished version, build it in one run, aim at the target you actually set, and report the measured result honestly, including a miss.
+Use it when you want to one-shot something and get the fullest, best version of it. Normally Claude builds the version that works and then stops: the happy path, a `TODO` for the rest, "future work" for the hard part, and "realistically 2×" when you asked for 100×. With this skill, Claude first works out what the best version of the thing has, builds all of it in one run, covers the paths a first pass skips, and reports measured results honestly, including a missed target.
 
 ## Why
 
@@ -13,45 +13,46 @@ Stops Claude from planning like a human team. Left to itself, Claude answers "ma
 >
 > — [@poteto](https://x.com/poteto)
 
-> Models don't know how capable they are. They'll regularly estimate work to take days/weeks, then get it done in an hour. You should push them. "Ignore how long a human team would take or how they'd phase this into a watered-down v1. Show me the full, ambitious end-state and what it takes to build that directly."
+> Models don't know how capable they are. … You should push them. "Ignore how long a human team would take or how they'd phase this into a watered-down v1. Show me the full, ambitious end-state and what it takes to build that directly."
 >
 > — [@CryptoCred](https://x.com/CryptoCred)
 
-The research agrees on the cause. Agents anchor on human developer timelines and overestimate their own task time by 4–7×. A smaller target then gets a smaller approach. This skill moves that prompt from something you have to type each time into Claude's default.
+Claude's sense of what's "enough" comes from human teams rationing their time with MVPs, phased roadmaps and deferred edge cases. That rationing doesn't apply to an agent, so you end up typing the delusional prompt every time. This skill makes it the default when you ask for a one-shot.
 
 ## How it works
 
-**One test.** Would Claude plan this smaller if the work cost it nothing? If the only reason to shrink is effort, it doesn't shrink.
-
-**Six rules**, each with a bad and a good example in [`SKILL.md`](SKILL.md):
+**One test.** Would an expert who built this as their best work ship it without this piece? If not, Claude builds it. If the piece is a different feature from what you asked for, it isn't part of the task.
 
 | Rule | Instead of | It does |
 |---|---|---|
-| Estimate in its own units | "2–3 weeks of work" | "about 40 edits, roughly an hour" |
-| End state, not v1 | Phase 1 now, phases 2–4 "later" | designs all of it, builds it with verified checkpoints |
-| Take the target literally | "realistically 2×" | aims for 100×, which brings in algorithmic changes and deleting work |
-| Cut scope only after trying | "left as future work" | does it, or names the wall it hit |
-| Scope widens, the bar doesn't | "Done, 100× faster!" | "23×, 412 → 18 ms. The rest needs an API change." |
+| Picture the best version first | starting on the happy path | lists what the best implementations have and a first pass skips, then builds that list |
+| Build all of it now | v1 now, "phase 2 later", `TODO` stubs | builds everything, with checkpoints inside the run that are verified |
+| Finish every path | `catch {}` | handles errors, empty and huge input, concurrency and loading states, with tests |
+| Take stretch targets literally | "realistically 2×" | aims for 100×, which brings in changes like a different algorithm or not doing the work at all |
+| Cut only after trying | "left as future work" | does the work, or names the wall it hit |
+| Prove it | "Done, 100× faster!" | "23×, 412 → 18 ms. 100× needs an API change." |
 | Delegate the same way | "speed up parse() a bit" | "make parse() 50× faster, report the measured speedup" |
 
-**Guardrails.** If you ask for an MVP, you get an MVP. Deploys, pushes and deletes still need confirmation. When Claude is missing something only you can provide, such as a credential or a product decision, it asks for it and builds everything else in the meantime.
+**Guardrails.** Your scope wins: ask for an MVP or just phase 1 and that's what you get. Claude keeps public APIs and existing behavior unless you say they can change, and reports a stretch target that would need a breaking change instead of making the change. Deploys, pushes and deletes still need confirmation. When a decision is yours, such as a major new dependency, or Claude needs an input only you have, it proposes the decision or asks for the input and builds everything else meanwhile.
 
 ## Verification
 
-Two sonnet subagents got the same request: add typo tolerance, ranking, facets and autocomplete to a Postgres ILIKE search, with a plan and a time estimate. The one without the skill gave six phases and "7 to 9 working days, 1.5 to 2 calendar weeks". The one with the skill designed the whole system in one pass, with a relevance test set and a measured baseline, and estimated "60 to 90 minutes of my time". It listed only the steps that really need the user: running the production migrations, saying where popularity data lives, and judging the ranking weights.
+Two sonnet subagents each got "One-shot a `retry` decorator for our Python 3.12 codebase (stdlib only)."
+
+- **Without the skill:** the subagent wrote 9 tests and built backoff, jitter and an exception filter. It left out a total-time deadline and retrying on a bad return value, saying "you didn't ask for any of these, so I kept it small."
+- **With the skill:** the subagent wrote 26 tests. On top of the same basics it built a deadline, retrying on a bad return value, a predicate filter, never retrying `CancelledError`, async `on_retry` hooks, and injectable sleep, clock and RNG so the tests run without waiting. It left out circuit breaking, calling that a separate feature.
 
 ## Compared with
 
-- [**agent-estimation**](https://github.com/zhanghandong/agent-estimation) fixes the estimate: count in tool-call rounds, not human days. `delusional` also fixes what follows from a bad estimate: phased v1s, lowered targets and deferred scope.
-- pstack's **outcome-oriented-execution** principle drops compatibility shims during planned migrations. `delusional` applies to any task and is about scope and ambition.
+- [**agent-estimation**](https://github.com/zhanghandong/agent-estimation) makes the agent estimate in tool-call rounds instead of human days. `delusional` is about what gets built, not how long it takes.
+- pstack's **outcome-oriented-execution** principle drops compatibility shims during planned migrations. `delusional` applies to any one-shot build.
 
 ## Sources
 
 - [@poteto, "your prompts should feel a little delusional"](https://x.com/poteto) and [@CryptoCred's follow-up](https://x.com/CryptoCred), Nov 2026.
-- Garikaparthi, [*Can LLMs Perceive Time? An Empirical Investigation*](https://arxiv.org/abs/2604.00010) (ICLR 2026 workshop): pre-task estimates overshoot actual runtime 4–7×, and 5–10× in multi-step agentic settings.
-- Ofengenden & Andriushchenko, [*AgentTime: Can Agents Estimate and Control Their Own Runtime?*](https://arxiv.org/abs/2610.09944): agents' forecasts tend to overestimate their natural runtimes, and their estimates for "a skilled human" run 3–4× longer than for themselves.
-- METR, [*Measuring AI Ability to Complete Long Tasks*](https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/): the length of task agents can complete doubles about every 7 months, so a model's training-era sense of its limits goes stale quickly.
+- Garikaparthi, [*Can LLMs Perceive Time? An Empirical Investigation*](https://arxiv.org/abs/2604.00010): agents overshoot their own task time 4–7×, so an agent that plans by a human-time budget makes its plans too small.
+- Ofengenden & Andriushchenko, [*AgentTime: Can Agents Estimate and Control Their Own Runtime?*](https://arxiv.org/abs/2610.09944).
 
 ## Usage
 
-The skill activates when you set a stretch target or say "go big", "be delusional", "skip the MVP" or "show me the end state". It also activates when Claude is about to estimate in days, split work into phases or defer the hard part. Invoke it directly with `/delusional`.
+Say "one-shot this", "go all out", "the best version", "be delusional", "skip the MVP", or set a stretch target such as "100× faster" or "every bug we've fixed as a property test". You can also invoke the skill directly with `/delusional`.
