@@ -20,6 +20,7 @@ import { existsSync, mkdirSync, statSync } from "node:fs";
 import { basename, extname, join, resolve } from "node:path";
 
 const STRIP_SECONDS = 6;
+const STRIP_FPS = 5;
 const CONTACT_INTERVAL_SECONDS = 2;
 const LOUDNESS_WINDOW_SECONDS = 5;
 const MOTION_WIDTH = 72;
@@ -62,11 +63,12 @@ function isFresh(output, media) {
 
 function buildStrips(file, dir, durationSeconds) {
     mkdirSync(dir, { recursive: true });
-    for (let startSeconds = 0; startSeconds < durationSeconds; startSeconds += STRIP_SECONDS) {
+    // A container often runs a few ms past a whole strip; a strip shorter than one frame holds nothing to tile.
+    for (let startSeconds = 0; durationSeconds - startSeconds >= 1 / STRIP_FPS; startSeconds += STRIP_SECONDS) {
         const output = join(dir, `t${String(startSeconds).padStart(3, "0")}.jpg`);
         if (isFresh(output, file)) continue;
         ffmpeg(["-ss", String(startSeconds), "-t", String(STRIP_SECONDS), "-i", file,
-            "-vf", "fps=5,scale=150:-1,tile=10x3", "-frames:v", "1", output]);
+            "-vf", `fps=${STRIP_FPS},scale=150:-1,tile=10x3`, "-frames:v", "1", output]);
     }
 }
 
