@@ -25,6 +25,7 @@ Tools for specific jobs, some you call and some that step in on their own.
 - **[skill-token-compression](skills/skill-token-compression/README.md)** — cut a skill's token cost without turning its rules into riddles: measure by load level, cut material instead of sentences, and check the result on a fresh reader before shipping.
 - **[show-me](skills/show-me/README.md)** — after a UI change, screenshot the exact screen that changed in the real app (simulator, desktop window or dev server) and show it in the chat, before and after, without being asked. Preview only; never pushes. Not pstack's `show-me-your-work`, which keeps a decision log for long runs.
 - **[critique-loop](skills/critique-loop/README.md)** — have independent critic subagents review creative work (video, art, UI visuals, sound, copy) against your references and taste, and revise until they pass, before you see it.
+- **[prototype-gauntlet](skills/prototype-gauntlet/README.md)** — put UI prototypes and mockups through up to three rounds of fresh critics (a first-time reader and a visual designer) so the first version you see is worth your feedback.
 - **[delusional](skills/delusional/README.md)** — one-shot the fullest, best version of what you asked for instead of a working first pass: plans the best version first, builds all of it with every path handled, takes stretch targets like "100× faster" literally, and reports measured results.
 
 ## Installation
