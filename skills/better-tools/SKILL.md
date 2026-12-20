@@ -80,7 +80,14 @@ Reach for Bash only when the built-in tools genuinely can't do it: piping result
 
 **Stay on Blender for:** opening or editing an existing `.blend`, rigging, skinning, animation, organic sculpting, texture painting or baking, and final path-traced renders. sculta drops skeletons, animations and PBR maps on import, so don't round-trip such assets through it.
 
-Probe with `command -v sculta`; if it's missing, `npx -y sculta-3d` runs the same CLI without installing. Don't install it unasked.
+Probe with `command -v sculta`. Unlike the tools above, a missing sculta is worth mentioning: tell the user once and suggest installing it, with the command, then carry on with `npx -y sculta-3d` (same CLI, no install) rather than waiting:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/wrong-nebula/sculta/main/scripts/install.sh | sh   # native, to ~/.local/bin
+npm install -g sculta-3d                                                                       # or via npm
+```
+
+Run the install only if the user says yes.
 
 ```bash
 sculta spec                          # language reference (~500 tokens); read it before the first script
@@ -93,7 +100,7 @@ A script is a pipe: `flange = box(4, 2, 0.4) | cut(cyl(0.5, 1))`. Units default 
 
 ## Rules
 
-1. Probe once, then never mention the probe or missing tools again.
+1. Probe once, then never mention the probe or missing tools again. The one exception is sculta: suggest installing it once per session.
 2. Built-in Grep/Glob/Read/Edit outrank every CLI in this skill. Only shell out when they can't do the job.
 3. Never disable `.gitignore` filtering unless the user is specifically looking for ignored files.
 4. Before any bulk in-place replacement, list the affected files first and confirm with the user if more than a handful are touched.

@@ -33,7 +33,7 @@ Upgrades Claude's shell habits. Instead of reaching for `grep -r`, `find`, `sed 
 
 ## 3D modeling
 
-When a task would script headless Blender to build, boolean, convert or preview a mesh, the skill reaches for [sculta](https://github.com/wrong-nebula/sculta) instead: a ~2 MB headless modeler that starts in milliseconds and fails loudly on non-watertight output. Blender stays the tool for existing `.blend` files, rigging, animation, sculpting, texturing and final renders. If `sculta` isn't installed, it runs through `npx -y sculta-3d`.
+When a task would script headless Blender to build, boolean, convert or preview a mesh, the skill reaches for [sculta](https://github.com/wrong-nebula/sculta) instead: a ~2 MB headless modeler that starts in milliseconds and fails loudly on non-watertight output. Blender stays the tool for existing `.blend` files, rigging, animation, sculpting, texturing and final renders. If `sculta` isn't installed, Claude suggests installing it once and runs it through `npx -y sculta-3d` in the meantime.
 
 ## Safety
 
