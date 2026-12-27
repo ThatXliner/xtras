@@ -27,6 +27,7 @@ Tools for specific jobs, some you call and some that step in on their own.
 - **[critique-loop](skills/critique-loop/README.md)** — have independent critic subagents review creative work (video, art, UI visuals, sound, copy) against your references and taste, and revise until they pass, before you see it.
 - **[prototype-gauntlet](skills/prototype-gauntlet/README.md)** — put UI prototypes and mockups through up to three rounds of fresh critics (a first-time reader and a visual designer) so the first version you see is worth your feedback.
 - **[delusional](skills/delusional/README.md)** — one-shot the fullest, best version of what you asked for instead of a working first pass: plans the best version first, builds all of it with every path handled, takes stretch targets like "100× faster" literally, and reports measured results.
+- **[token-wise-delegation](skills/token-wise-delegation/README.md)** — before handing work to other agents, pick the model, effort and brief that get the same result for fewer tokens, without running fewer agents. Works alongside pstack's `swarm` and follows its model mapping.
 
 ## Installation
 
